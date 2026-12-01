@@ -1,0 +1,8 @@
+<!doctype html><title>Books Demo</title><h1>Books Demo Store</h1>
+<input id="q" placeholder="Search books" aria-label="Search books"><button onclick="go()">Search</button>
+<div id="r"></div><p><a href="about.html">About</a></p>
+<script>
+const books=[["Deep Learning Basics",29],["Rust in Action",45],["Learning LangGraph",39],["Python Tricks",25]];
+function go(){const q=document.getElementById('q').value.toLowerCase();
+ document.getElementById('r').innerHTML=books.filter(b=>b[0].toLowerCase().includes(q)).map(b=>`<div><a href="book.html?t=${encodeURIComponent(b[0])}&p=${b[1]}">${b[0]}</a></div>`).join('')||'No results';}
+</script>
