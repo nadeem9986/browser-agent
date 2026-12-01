@@ -1,0 +1,46 @@
+{
+ "status": "done",
+ "answer": "$39",
+ "trace": [
+  {
+   "step": 1,
+   "action": {
+    "action": "click",
+    "id": 1
+   },
+   "result": "ok"
+  },
+  {
+   "step": 2,
+   "action": {
+    "action": "type",
+    "id": 1,
+    "text": "LangGraph"
+   },
+   "result": "ok"
+  },
+  {
+   "step": 3,
+   "action": {
+    "action": "click",
+    "id": 2
+   },
+   "result": "ok"
+  },
+  {
+   "step": 4,
+   "action": {
+    "action": "click",
+    "id": 3
+   },
+   "result": "ok"
+  },
+  {
+   "step": 5,
+   "action": {
+    "action": "done",
+    "answer": "$39"
+   }
+  }
+ ]
+}
