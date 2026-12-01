@@ -2,6 +2,7 @@
 
   LLM_PROVIDER=groq      needs GROQ_API_KEY      (free tier, console.groq.com)
   LLM_PROVIDER=gemini    needs GEMINI_API_KEY    (free tier, aistudio.google.com)
+  LLM_PROVIDER=openai    needs OPENAI_API_KEY    (paid, default gpt-4o-mini)
   LLM_PROVIDER=ollama    local, no key           (ollama serve + ollama pull qwen2.5:3b)
   LLM_PROVIDER=pollinations  no key, public free endpoint, quality and uptime vary, do not send private data
 Override with LLM_BASE_URL, LLM_API_KEY, LLM_MODEL. Free-tier limits change, check the provider's page."""
@@ -11,6 +12,7 @@ from openai import OpenAI, APIStatusError
 PRESETS = {
     "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", "openai/gpt-oss-20b"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY", "gemini-2.0-flash"),
+    "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY", "gpt-4o-mini"),
     "ollama": ("http://localhost:11434/v1", None, "qwen2.5:3b"),
     "pollinations": ("https://text.pollinations.ai/openai", None, "openai"),
 }
