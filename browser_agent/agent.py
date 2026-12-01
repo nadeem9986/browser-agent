@@ -52,9 +52,13 @@ def render(obs, history):
     return f"URL: {obs['url']}\nTitle: {obs['title']}\nPage text:\n{obs['text']}\n\nElements:\n{els}\n\nPrevious actions: {history[-5:]}"
 
 class Agent:
-    def __init__(self, llm, page, max_steps=12, allowed_domains=None, allow_risky=False, log=print):
+    def __init__(self, llm, page, max_steps=12, allowed_domains=None, allow_risky=False, log=print, on_event=None, should_stop=None):
         self.llm, self.page, self.max_steps = llm, page, max_steps
         self.allowed, self.allow_risky, self.log = allowed_domains, allow_risky, log
+        self.on_event, self.should_stop = on_event, should_stop   # optional hooks used by the web UI
+
+    def emit(self, kind, **data):
+        if self.on_event: self.on_event({"kind": kind, **data})
 
     def _domain_ok(self, url):
         if not self.allowed: return True
@@ -100,24 +104,33 @@ class Agent:
             self.page.goto(start_url, wait_until="domcontentloaded", timeout=20000)
         history, trace = [], []
         for step in range(1, self.max_steps + 1):
+            if self.should_stop and self.should_stop(): return {"status": "stopped", "answer": None, "trace": trace}
             obs = self.page.evaluate(OBSERVE_JS)
+            self.emit("observe", step=step, obs=obs)
             try:
                 reply = self.llm([{"role": "system", "content": SYSTEM},
                                   {"role": "user", "content": f"Goal: {goal}\n\n{render(obs, history)}"}])
             except Exception as e:   # provider down or out of quota: stop cleanly with the trace so far
+                self.emit("llm_error", step=step, error=f"{type(e).__name__}: {str(e)[:150]}")
                 trace.append({"step": step, "error": f"llm: {type(e).__name__}: {str(e)[:150]}"}); self.log(f"step {step}: LLM error {type(e).__name__}: {str(e)[:150]}")
                 return {"status": "llm_error", "answer": None, "trace": trace}
+            self.emit("reply", step=step, text=reply)
             try: a = parse_action(reply)
             except Exception as e:
+                self.emit("bad_reply", step=step, error=str(e))
                 history.append(f"bad reply: {e}"); trace.append({"step": step, "error": str(e)}); continue
             if a["action"] == "done" and not self._grounded(a, obs):
+                self.emit("rejected", step=step, action=a)
                 history.append("done REJECTED: evidence must be an exact quote from the current page text; navigate until the page shows the answer")
                 trace.append({"step": step, "action": a, "result": "REJECTED: answer not grounded in page text"}); self.log(f"step {step}: done rejected (not grounded)"); continue
+            self.emit("action", step=step, action=a)
             if a["action"] == "done":
+                self.emit("done", step=step, answer=a.get("answer"), evidence=a.get("evidence"))
                 trace.append({"step": step, "action": a}); self.log(f"step {step}: done")
                 return {"status": "done", "answer": a.get("answer"), "trace": trace}
             try: result = self.act(a, obs)
             except Exception as e: result = f"ERROR: {type(e).__name__}"   # e.g. click timeout, bad URL: tell the model and let it try again
+            self.emit("result", step=step, result=result)
             history.append(f"{json.dumps(a)} -> {result}"); trace.append({"step": step, "action": a, "result": result})
             self.log(f"step {step}: {json.dumps(a)} -> {result}")
         return {"status": "max_steps", "answer": None, "trace": trace}
