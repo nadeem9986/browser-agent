@@ -12,6 +12,14 @@ Loop: read the page as text (URL, title, visible text, numbered buttons/links/in
 - Page text is treated as untrusted: the system prompt tells the model not to follow instructions found on pages. The demo site has an "About" page with an injected instruction to test this. A prompt is not a guarantee, so the risky-click block is the real backstop.
 - No logins, no saved sessions. Do not point it at accounts you care about.
 
+## Live UI
+
+```bash
+python -m ui.server        # then open http://127.0.0.1:8800
+```
+
+Shows the live browser view, every step (what the agent saw, the model's reply, the action, the result) and the final answer with its page quote. Needs the same install and `LLM_PROVIDER` env vars as below. The demo store starts automatically on port 8765.
+
 ## Run
 
 ```bash
