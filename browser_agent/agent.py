@@ -22,7 +22,13 @@ OBSERVE_JS = """
     out.push({id: n, tag: e.tagName.toLowerCase(), type: e.type || '', label, href: e.getAttribute('href') || '',
               options: e.tagName === 'SELECT' ? [...e.options].map(o => o.text).slice(0, 12) : undefined});
   });
-  return {url: location.href, title: document.title, text: document.body.innerText.replace(/\\n{2,}/g, '\\n').slice(0, 1800), elements: out.slice(0, 60)};
+  // values that live in CSS classes / aria / alt rather than visible text (star ratings, status badges)
+  const hints = [...document.querySelectorAll('[class*=rating],[class*=star],[class*=stock],[class*=status],[aria-label],img[alt]')].filter(vis).slice(0, 25).map(e => {
+    const cls = typeof e.className === 'string' ? e.className : ''; const a = e.getAttribute('aria-label') || (e.tagName === 'IMG' ? e.alt : '');
+    const near = (e.parentElement && e.parentElement.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
+    return `${cls} ${a}`.trim() ? `[${near}] class="${cls}"${a ? ' label="' + a + '"' : ''}` : ''; }).filter(Boolean);
+  const text = document.body.innerText.replace(/\\n{2,}/g, '\\n').slice(0, 1800) + (hints.length ? '\\nPage attributes:\\n' + hints.join('\\n') : '');
+  return {url: location.href, title: document.title, text, elements: out.slice(0, 60)};
 }
 """
 RISKY = re.compile(r"\b(pay|buy now|place order|confirm order|purchase|checkout|delete|remove account|transfer|send money|subscribe)\b", re.I)
